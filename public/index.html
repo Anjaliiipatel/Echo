@@ -173,7 +173,7 @@ async function send(){
   } catch { out = mock(q); }
   say('msg bot', out); history.push({role:'assistant', content:out});
 }
-$('#send').onclick = send; $('#q').onkeydown = e => e.key === 'Enter' && send();
+$('#send').onclick = send; $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
 </script>
 </body>
 </html>
