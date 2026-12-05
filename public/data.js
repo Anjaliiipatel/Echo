@@ -55,11 +55,11 @@
       .sort((x, y) => y.sweet - x.sweet);
   }
   function blend(a, b) {
-    const shared = a.tracks.filter(t => b.tracks.includes(t));
+    const at = a.tracks || [], shared = at.filter(t => b.tracks.includes(t));
     const out = shared.map(t => ({ t, why: 'You both play this' }));
     for (let i = 0; i < 4; i++) {
-      if (b.tracks[i] && !shared.includes(b.tracks[i]) && !a.tracks.includes(b.tracks[i])) out.push({ t: b.tracks[i], why: `${b.name}'s pick for you` });
-      if (a.tracks[i] && !shared.includes(a.tracks[i]) && !b.tracks.includes(a.tracks[i])) out.push({ t: a.tracks[i], why: `Your pick for ${b.name}` });
+      if (b.tracks[i] && !shared.includes(b.tracks[i]) && !at.includes(b.tracks[i])) out.push({ t: b.tracks[i], why: `${b.name}'s pick for you` });
+      if (at[i] && !shared.includes(at[i]) && !b.tracks.includes(at[i])) out.push({ t: at[i], why: `Your pick for ${b.name}` });
     }
     return out.slice(0, 8);
   }
