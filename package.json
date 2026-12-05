@@ -1,0 +1,9 @@
+{
+  "name": "echo-music-twin",
+  "version": "0.1.0",
+  "description": "Weekly Wrapped + a Twin of the Week + an AI Taste Guide",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
