@@ -80,6 +80,7 @@ h4{margin:14px 0 4px;font-size:1rem}
 .nm{width:100%;font:inherit;border:3px solid var(--ink);border-radius:999px;padding:11px 18px;background:#fff;margin-top:6px}
 .big.xs{font-size:1.2rem;line-height:1.25}
 .ai{background:var(--sky)}.ai p{margin:8px 0}.ai small{opacity:.8}
+.chip{font-family:inherit}button.chip{cursor:pointer}
 .skip{background:none;border:0;color:#e9d8ff;text-decoration:underline;cursor:pointer;font:inherit;margin-top:18px}
 </style>
 </head>
@@ -143,8 +144,12 @@ function renderQuiz(){
   const y = scrollY; let body, ok;
   if (step === 0) {
     ok = Q.artists.size >= 5;
-    body = `<h2>Who's on repeat?</h2><p class="sub">Tap at least 5 artists. (${Q.artists.size} picked)</p>
+    body = `<h2>Who's on repeat?</h2><p class="sub">Add your top 5 artists, the ones you actually play. (${Q.artists.size} added)</p>
       <label for="nm"><b>Your name</b></label><input class="nm" id="nm" maxlength="20" placeholder="What should your twin call you?" value="${esc(Q.name)}">
+      <h4>Your top artists</h4>
+      <div class="ask" style="margin:0"><input id="art" maxlength="40" placeholder="Type an artist, then press Enter" aria-label="Add an artist" value="${esc(Q.draft||'')}"><button class="btn" id="addA">Add</button></div>
+      <div class="chips">${[...Q.artists].map(a => `<button class="chip new" data-x="${esc(a)}" aria-label="Remove ${esc(a)}">${esc(a)} ✕</button>`).join('') || '<small>Nothing yet. Type one above or tap an example below.</small>'}</div>
+      <h4>Need ideas? Tap an example to add it</h4>
       <div class="bubbles">${ARTISTS.map(a => `<button class="bub ${Q.artists.has(a)?'on':''}" data-a="${esc(a)}">${esc(a)}</button>`).join('')}</div>`;
   } else if (step === 1) {
     ok = Object.keys(Q.genres).length >= 2;
@@ -157,6 +162,9 @@ function renderQuiz(){
   $('#quiz').innerHTML = `<div class="prog">${[0,1,2].map(i => `<i class="dot ${i<=step?'on':''}"></i>`).join('')}</div><div class="card">${body}
     <div class="qnav">${step ? '<button class="btn" id="back" style="background:var(--butter)">Back</button>' : '<span></span>'}<button class="btn" id="next" ${ok?'':'disabled'}>${step===2?'Find my twin 👯':'Next'}</button></div></div>
     ${step===0?'<button class="skip" id="demo">Skip the quiz and use the demo profile (Sam)</button>':''}`;
+  const addArtist = () => { const v = ($('#art').value || '').trim(); if (!v) return; Q.artists.size < 15 && Q.artists.add(ARTISTS.find(a => a.toLowerCase() === v.toLowerCase()) || v); Q.draft = ''; renderQuiz(); $('#art').focus(); };
+  const art = $('#art'); if (art) { art.addEventListener('input', e => Q.draft = e.target.value); art.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addArtist(); } }); $('#addA').onclick = addArtist; }
+  document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { Q.artists.delete(b.dataset.x); renderQuiz(); });
   const nm = $('#nm'); if (nm) nm.addEventListener('input', e => Q.name = e.target.value);
   document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = b.dataset.a; Q.artists.has(a) ? Q.artists.delete(a) : Q.artists.add(a); renderQuiz(); });
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const g = b.dataset.g, l = ((Q.genres[g]||0)+1)%4; l ? Q.genres[g] = l : delete Q.genres[g]; renderQuiz(); });
